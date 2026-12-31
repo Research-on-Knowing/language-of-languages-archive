@@ -1,0 +1,72 @@
+// XML subset for data transfer only
+ometa XML {
+  document = prolog element Misc*,
+  prolog = XMLDecl? Misc*,
+  XMLDecl = '<' '?' xml VersionInfo EncodingDecl? SDDecl? S? '?' '>',
+  xml = 'x' 'm' 'l',
+  VersionInfo = S version Eq ('\'' VersionNum '\'' | '"' VersionNum '"'),
+  version = 'v' 'e' 'r' 's' 'i' 'o' 'n',
+  VersionNum = '1' '.' digit+,
+  EncodingDecl = S encoding Eq ('"' EncName '"' | '\'' EncName '\'' ),
+  encoding = 'e' 'n' 'c' 'o' 'd' 'i' 'n' 'g',
+  EncName = (charRange('A','Z') | charRange('a','z')) 
+      	(charRange('A','Z') | charRange('a','z')| digit | '.'| '_' | '-')*,
+          /* Encoding name contains only Latin characters */
+  SDDecl = S standalone Eq 
+  		(('\'' (yes | no) '\'') | ('"' (yes | no) '"')),
+          /* VC: Standalone Document Declaration */
+  standalone = 's' 't' 'a' 'n' 'd' 'a' 'l' 'o' 'n' 'e',
+  yes = 'y' 'e' 's',
+  no = 'n' 'o',
+  element = EmptyElemTag
+           | STag content ETag,
+          /* Name on STag must match name of ETag */
+  STag  = '<' Name (S Attribute)* S? '>',
+  NameStartChar = ':' | charRange('A','Z') | '_' | charRange('a','z')
+ 		| charRange('\xC0','\xD6') | charRange('\xD8','\xF6') 
+ 		| charRange('\xF8','\u02FF') | charRange('\u0370','\u037D')
+  		| charRange('\u037F','\u1FFF') | charRange('\u200C','\u200D')
+  		| charRange('\u2070','\u218F') | charRange('\u2C00','\u2FEF')
+  		| charRange('\u3001','\uD7FF') | charRange('\uF900','\uFDCF')
+  		| charRange('\uFDF0','\uFFFD'),
+ 		// no u10000-uEFFFF
+  NameChar = NameStartChar | '-' | '.' | charRange('0','9') | '\xB7'
+  		 | charRange('\u0300','\u036F') | charRange('\u203F','\u2040'),
+  Name = NameStartChar (NameChar)*,
+  Attribute = Name Eq AttValue,
+          /* VC: Attribute Value Type */
+          /* WFC: No External Entity References */
+          /* WFC: No < in Attribute Values */
+  Eq = S? '=' S?,
+  AttValue = '"' (~('<' | '&' | '"') char | Reference)* '"'
+  		| '\'' (~('<' | '&' | '\'') char | Reference)* '\'',
+  Reference = EntityRef | CharRef,
+  EntityRef = '&' Name ';',
+          /* WFC: Entity Declared */
+          /* VC: Entity Declared */
+          /* WFC: Parsed Entity */
+          /* WFC: No Recursion */
+  CharRef = '&' '#' digit+ ';'
+  		| '&' '#' 'x' (digit | charRange('a','f')| charRange('A','F'))+ ';',
+          /* WFC: Legal Character */
+
+  ETag = '<' '/' Name S? '>',
+  content = CharData? ((element | Reference | CDSect | PI | Comment) CharData?)*,
+  CharData = ~((~('<' | '&') char)* ']' ']' '>' (~('<' | '&') char)*) (~('<' | '&') char)*,
+  CDSect = CDStart CData CDEnd,
+  CDStart = '<' '!' '[' 'C' 'D' 'A' 'T' 'A' '[',
+  CData = ~(Char* ']' ']' '>' Char*) Char*,
+  CDEnd = ']' ']' '>',
+  EmptyElemTag = '<' Name (S Attribute)* S? '/' '>',
+
+  Misc  = Comment | PI | S,
+  Comment = '<' '!' '-' '-' (~('-' '-') Char)* '-' '-' '>',
+  Char = '\x09' | '\x0A' | '\x0D' | charRange('\x20','\uD7FF') | charRange('\uE000','\uFFFD'),
+  		  /* no #u10000-#u10FFFF */
+          /* any Unicode character, excluding the surrogate blocks, FFFE, and FFFF. */
+  PI = '<' '?' PITarget (S ~(Char* '?' '>' Char*) Char*)? '?' '>',
+  PITarget = ~(('X' | 'x') ('M' | 'm') ('L' | 'l')) Name,
+  S = ('\x20' | '\x09' | '\x0D' | '\x0A')+,
+
+  charRange :x :y = char:c ?(x <= c && c <= y) -> c
+}

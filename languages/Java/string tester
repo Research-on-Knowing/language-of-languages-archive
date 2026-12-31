@@ -1,0 +1,22 @@
+import java.util.HashSet;
+import java.util.Scanner;
+
+public class StringTester {
+    public static void main(String[] arg) {
+		Scanner keyboard = new Scanner(System.in);
+		String a = keyboard.next();
+		HashSet<Character> aSet= new HashSet();
+		for (Character c: a.toCharArray()) {
+		    aSet.add(c);
+		}
+
+		String b = keyboard.next();
+		HashSet<Character> bSet= new HashSet();
+		for (Character c: b.toCharArray()) {
+		    bSet.add(c);
+		}
+        System.out.println(aSet);
+        System.out.println(bSet);
+        System.out.println(bSet.containsAll(aSet));
+    }
+}

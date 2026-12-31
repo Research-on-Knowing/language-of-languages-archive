@@ -1,0 +1,62 @@
+ometa math {                                                    // JSON
+  expression = json:j "" end                -> j,               // jsonFile
+  json = Object | Array,
+  Object = "{" members?:m "}"               -> Le.apply(null, ['Object'].concat(m)),
+  members = listOf(#pair, ","),
+  pair = String:n ":" value:v               -> Le('Pair', n, v),
+  Array = "[" values?:v "]"                 -> Le.apply(null, ['Array'].concat(v)),
+  values = listOf(#value, ","),
+  value = String
+    | Number 
+    | Object 
+    | Array 
+    | "true"                               -> Le('True')
+    | "false"                              -> Le('False')
+    | "null"                               -> Le('Null'), 
+  String = "\"" char*:s '"'                -> Le('String', s.join('')),
+  char = '\\u' hexChar
+    | '\\' escapeChar
+    | ~'"' ^char,
+  escapeChar = '"'
+    | '\\'
+    | '/'
+    | 'b'                                  -> ' ' 
+    | 'f'                                  -> '\f'
+    | 'n'                                  -> '\n'
+    | 'r'                                  -> '\r'  
+    | 't'                                  -> '\t'  ,
+  hexChar = hexDigit:h1 hexDigit:h2 hexDigit:h3 hexDigit:h4
+          -> String.fromCharCode(h1*4096 +h2*256 +h3*16 +h4),
+  hexDigit = ('a' | 'A')                   -> 10
+    | ('b' | 'B')                          -> 11
+    | ('c' | 'C')                          -> 12
+    | ('d' | 'D')                          -> 13
+    | ('e' | 'E')                          -> 14
+    | ('f' | 'F')                          -> 15
+    | digit:d                              -> d.digitValue(),   
+  Number = "" <'-'? ('0' | digit+)
+    ('.' digit+)? 
+    (('e' | 'E') ('-' | '+'?) digit+)?>:n  -> Le('Number',n)
+}
+
+ometa calculate {                                 // JSON compressed projection   
+  le = ['Number' anything:n]       -> n
+     | ['String' anything:s]       -> s
+     | ['True']                    -> ('true')
+     | ['False']                   -> ('false')
+     | ['Null']                    -> ('null')
+     | ['Pair' le:n le:v]          -> (n+':'+v)
+     | ['Array' le*:es]            -> ('['+es.join(', ')+']\n')
+     | ['Object' le*:ms]           -> ('{'+ms.join(', ')+'}\n')
+}
+
+ometa LET {
+  let = ['Number' anything:n]:x    -> (sp(x)+n+' Number\n')
+      | ['String' anything:s]:x    -> (sp(x)+s+' String\n')
+      | ['True']:x                 -> (sp(x)+'true True\n')
+      | ['False']:x                -> (sp(x)+'false False\n')
+      | ['Null']:x                 -> (sp(x)+'null Null\n')
+      | ['Pair' let:n let:v]:x     -> (sp(x)+'n:v Pair\n'+n+v)
+      | ['Array' let*:es]:x        -> (sp(x)+'[..] Array\n'+es.join(''))
+      | ['Object' let*:ms]:x       -> (sp(x)+'{..} Object\n'+ms.join(''))
+}

@@ -1,0 +1,25 @@
+{"name": "Clite recognizer",
+ "languages": [
+	{"name": "OMeta JS",
+	 "meta": true,
+	 "code": [
+		{"name": "BSOMetaJSParser",
+		 "startRule": "topLevel"},
+		{"name": "BSOMetaJSTranslator",
+		 "startRule": "trans",
+		 "makeList": true}]},
+	{"name": "Clite",
+	 "code": [
+		{"name": "Clite",
+		 "startRule": "Program",
+		 "defView": "Clite Grammar"}]}],
+ "views": [
+	{"name": "Code",
+	 "language": "Clite",
+	 "editor": {"name": "ACE", "height": "100px", "gutters": true},
+	 "contents": "int main () {\n    int a;\n    a=1;\n    while (a<=10) a=a+1;\n}"},
+	{"name": "Clite Grammar",
+	 "language": "OMeta JS",
+	 "editor": {"name": "ACE", "height": "200px", "gutters": true},
+	 "contents": "ometa Clite {\n  Program = \"int\" \"main\" \"(\" \")\" \"{\" Declarations Statements \"}\" \"\" end,\n  Declarations = Declaration*,\n  Declaration = Type Identifier (\"[\" Integer \"]\")? \n        (\",\" Identifier (\"[\" Integer \"]\")? )* \";\",\n  Type = \"int\" | \"bool\" | \"float\" | \"char\",\n  Statements = Statement*,\n  Statement = \";\" | Block | Assignment | IfStatement | WhileStatement,\n  Block = \"{\" Statements \"}\",\n  Assignment = Identifier (\"[\" Expression \"]\")? \"=\" Expression \";\",\n  IfStatement = \"if\" \"(\" Expression \")\" Statement (\"else\" Statement)?,\n  WhileStatement = \"while\" \"(\" Expression \")\" Statement,\n\n  Expression = Conjunction (\"||\" Conjunction)*,\n  Conjunction = Equality (\"&&\" Equality)*,\n  Equality = Relation (EquOp Relation)?,\n  EquOp = \"==\" | \"!=\",\n  Relation = Addition (RelOp Addition)?,\n  RelOp = \"<=\" | \"<\" | \">=\" | \">\",\n  Addition = Term (AddOp Term)*,\n  AddOp = \"+\" | \"-\",\n  Term = Factor (MultOp Factor)*,\n  MultOp = \"*\" | \"/\" | \"%\",\n  Factor = UnaryOp? Primary,\n  UnaryOp = \"-\" | \"!\",\n  Primary = Identifier (\"[\" Expression \"]\")? | Literal \n        | \"(\" Expression \")\" | Type \"(\" Expression \")\",\n\n  Identifier = \"\" Letter (Letter | Digit)*,\n  Letter = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' \n        | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' \n        | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'\n        | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' \n        | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q' | 'R' | 'S' | 'T' \n        | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z',\n  Digit = '0' | '1' | '2' | '3' | '4' | '5' |'6' | '7' | '8' | '9',\n  Literal = Float | Integer | Boolean | Char,\n  Integer = Digit (Digit)*,\n  Boolean = \"true\" | \"false\",\n  Float = Integer '.' Integer,\n  Char = char\n}"}],
+ "currentView": "Clite Grammar"}

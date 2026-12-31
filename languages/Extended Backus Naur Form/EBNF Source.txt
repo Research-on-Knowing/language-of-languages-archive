@@ -1,0 +1,17 @@
+ometa EBNF {
+    grammar = name:n "" rule*:r "" end    				-> ('ometa '+n+' {\n  '+r.join(',\n  ')+'\n}'),
+	name = identifier,
+	rule = lhs:l "=" rhs:r ";" 				            -> (l+' = '+r),
+	lhs = identifier,
+	rhs = alt:f ("|" alt)*:r {r.unshift(f)}				-> r.join('|'),
+	alt = item+:r										-> r.join(' '),
+    item =
+       "[" rhs:r "]"									-> ('('+r+')?')			
+     | "{" rhs:r "}"									-> ('('+r+')*')
+     | "(" rhs:r ")"									-> ('('+r+')')
+     | identifier
+     | terminal,
+	identifier = "" letter:f (letter | digit | '_' )*:r	-> (f+r.join('')),
+	terminal = "'" (~'\'' char)*:c '\'' 				-> ('\''+c.join('')+'\'')
+     | "\"" (~'"' char)*:c '"' 							-> ('"'+c.join('')+'"')
+} 

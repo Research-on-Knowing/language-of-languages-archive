@@ -1,0 +1,95 @@
+import java.util.*;
+import java.lang.*;
+import java.io.*;
+
+class OriginQuestion {
+  public static class Point {
+    public double x;
+    public double y;
+    private double distance;
+    
+    public Point(double myX, double myY) {
+      x=myX;
+      y=myY;
+      distance=java.lang.Math.sqrt(x*x+y*y);
+    }
+    
+    public double getDistance() {
+      return distance;
+    }
+  }
+  
+  public static class ClosestPoints {  
+  	// to improve performance with larger values of k, 
+  	// change array to a priority queue (max distance point is first on queue)
+  	// then you only need to check the first item on the queue
+  	public Point closest[];
+  	private double max;
+  	private int index=-1;
+  	
+  	public ClosestPoints(Point start[]) {
+  		closest=start;
+		System.out.println("start with...");
+		for (Point p:closest) {
+		   System.out.print(p.x);
+		   System.out.print("@");
+		   System.out.print(p.y);
+		   System.out.print(" ");		
+		   System.out.println(p.getDistance());		
+	     } 
+  	}
+  	
+  	protected void findLargest() {
+		double distance;
+		if (index != -1) return;
+  		index=0;
+  		max=closest[index].getDistance();
+       	for (int i=1; i<closest.length; i++) {
+        	if ((distance=closest[i].getDistance()) > max) {
+            	index=i;
+                max=distance;
+            }
+        }
+        System.out.println("max="+max+" at "+index);
+  	}
+  	
+  	public void consider(Point p) {
+  		this.findLargest();
+  		System.out.print("test "+p.x+"@"+p.y);
+		if (p.getDistance()<max) {
+			System.out.print(" insert at "+index);
+			closest[index]=p;
+			index=-1;
+		}
+		System.out.println();
+  	}
+  	
+  	public Point[] getClosest() {
+  		return closest;
+  	}	
+  }
+  
+  public static Point[] closestk(Point  myList[], int k) {
+    ClosestPoints cp=new ClosestPoints(Arrays.copyOfRange(myList,0,k));
+    for (Point p:Arrays.copyOfRange(myList,k,myList.length)) cp.consider(p);			
+    return cp.getClosest();
+  }
+  
+  public static void main(String arg[]) throws java.lang.Exception {
+  	Point xAndYs[]=new Point[5];
+ 	xAndYs[0]=new Point(3.0,6.0);
+	xAndYs[1]=new Point(2.0,4.0);
+	xAndYs[2]=new Point(0.5,2.0);
+	xAndYs[3]=new Point(1.0,1.0);
+	xAndYs[4]=new Point(1.5,5.0);
+	Point ans[]=closestk(xAndYs,3);
+	System.out.println("and the answer is...");
+	for (Point p:ans) {
+	   System.out.print(p.x);
+	   System.out.print("@");
+	   System.out.print(p.y);
+	   System.out.print(" ");		
+	   System.out.println(p.getDistance());		
+	} 
+  }
+}

@@ -1,0 +1,190 @@
+Contextual Attributed Translation(CAT):LoLs [CAT,JavaScript]  
+
+language ::= 
+	languageName:name 
+	["(" languageName:alias ")"] 
+	[":"  languageName:parent]
+	"[" languageName:source "," 
+	    languageName:actions "]" 
+	definitions:defs _EOF.
+
+language :: singleDefinition ::=	
+	definition:def "."? _EOF.
+
+languageName ::= 
+	LoLsName.
+
+definitions ::= 
+	definition:f {"." definition}:r	"."?	-<{f}, r>-.
+
+definition ::=  
+	HostCode:h?  
+	conceptName:cn
+	["::" context:c]
+	["::=" parsingPattern:par]
+	["=>>" languageElementExpression:le
+		["=>>" projectingPattern:pro] "<<="].
+
+conceptName ::=
+	 LoLsName:cn? "(" LoLsName:alias ")" 	-<cn, alias>-
+       | LoLsName:cn				
+       | "_".					
+
+//TEMP boolean test in host language code
+context ::= {Character ~ '::='}.		
+
+//TEMP host language code
+languageElementExpression ::= 
+	{Character ~ ('=>>' | '<<=')}.
+
+//TEMP host language code
+projectingPattern ::= 
+	{Character ~ '<<='}.
+
+parsingPattern ::= 
+	  orderedChoice	
+	| alterative.
+
+orderedChoice ::= 
+	alterative:d 				-<d := {d}>- 
+	{"|" alterative:n 			-<d := d, {n}>-
+	}+					-<d>-.
+	
+alterative ::= 
+	  mustFollow
+	| mustNotFollow
+	| phrase.
+
+mustFollow ::=
+	phrase "-/" phrase.
+
+mustNotFollow ::=
+	phrase "~/" phrase.
+
+phrase ::= 
+	  intersection
+	| exclusion
+	| sequence.
+
+intersection ::= 
+	  sequence:b "&" sequence:p.
+
+exclusion ::= 
+	  sequence:b "~" sequence:p.
+
+sequence ::=
+	term+.
+
+term ::= 
+	  assignment 
+	| regularExpression
+	| primary.
+
+assignment ::=
+	  term:t ":" VariableName:v.
+
+regularExpression ::=
+	  primary:p number:l ":" number:u 
+	| primary:p number:l ":" "*" 
+	| primary:p number:n  
+	| primary:p "?"
+	| primary:p "*" 
+	| primary:p "+". 
+
+primary ::= 
+	  groupedPattern
+	| repeatedGroup
+	| Action:a
+	| Predicate: p
+	| nameReference
+	| terminal.
+
+groupedPattern ::=
+	"(" parsingPattern ")".				
+
+repeatedGroup ::=
+	  "[" parsingPattern "]"				
+	| "[" parsingPattern "]*"				
+	| "{" parsingPattern "}"				
+	| "[" parsingPattern "]+".				
+	| "{" parsingPattern "}+".				
+
+nameReference ::= 
+	  "<" LoLsName:rn ">"			
+	| RuleName:rn.			
+
+terminal::= 
+	  String
+	| TokenString
+	| CharacterRange
+	| SingleCharacter.
+
+// Tokens
+LoLsName ::= 
+	_ Letter:f (embeddedChar | Letter | Digit)*:r	-<({f},r) as:String>-.
+embeddedChar ::=
+	('_' | ' '):s (Letter | Digit):e		-<{s,e} as:String>-.
+RuleName ::= 
+	_ Letter:f (embeddedUnderScore | Letter | Digit)*:r	
+	-<({f},r) as:String>-.
+embeddedUnderScore ::=
+	'_':s (Letter | Digit):e			-<{s,e} as:String>-.
+
+VariableName ::= _ 
+	LowercaseLetter:f {Letter | Digit}:r.
+
+String::= _ 
+	Quote 
+	{characterCode | Character ~ Quote}:s 
+	Quote						-<s as:String>-.
+TokenString::= _ 
+	DoubleQuote 
+	{characterCode | Character ~ DoubleQuote}:s 
+	DoubleQuote					-<s as:String>-.
+characterCode::=
+	  '\' decimalNumber:n					
+		-<Character value: n>-  						
+	| '\x' hexNumber2:n					
+		-<Character value: n>-
+	| '\u' hexNumber4:n					
+		-<Character value: n>-
+	| '\' Character.
+decimalNumber::=
+	  Digit:d1 Digit:d2 Digit:d3 				
+		-<({d1. d2. d3} as: String) asInteger>-:n
+		-?n <= 255?- -<n>-					
+	| Digit:d1 Digit:d2					
+		-<({d1. d2} as: String) asInteger>-.
+hexNumber2 ::=
+	hexDigit:d1 hexDigit:d2					
+	-<Integer readFrom: ({d1. d2} as: String) base: 16>-.
+hexNumber4 ::=
+	hexDigit:d1 hexDigit:d2	hexDigit:d3 hexDigit:d4				
+	-<Integer readFrom: ({d1. d2. d3. d4} as: String) base: 16>-.
+hexDigit::= Digit | \A-F.
+CharacterRange()::= _
+	  '\' decimalNumber:l '-' decimalNumber:u	=>> le(l, u)
+	| '\x' hexNumber2:l '-' hexNumber2:u		=>> le(l, u)
+	| '\u' hexNumber4:l '-' hexNumber4:u		=>> le(l, u)
+	| '\' Character:l '-' Character:u		=>> le(l, u).
+SingleCharacter()::= _
+	characterCode:c					=>> le(c).
+
+HostCode ::=
+	"!!" {Character ~ '!!'}:code '!!'		=>> le(code)		=>> child(1).ToString "!!" child(2).ToString "!!" <<=.
+Action ::=
+	"-<" {Character ~ '>-'}:action '>-'		=>> le(action)		=>> child(1).ToString "-<" child(2).ToString "-<" <<=.
+Predicate ::=
+	"-?" {Character ~ '?-'}:test '?-'		=>> le(test)		=>> child(1).ToString "-?" child(2).ToString "-?" <<=.
+
+// Ignored Syntax
+_ ::=
+	{whitespace | comment} -<ruleMatch()>-:i 	=>> le(i) 		=>> child(1).ToString <<=.
+whitespace ::=
+	Separator+.
+comment ::=
+	blockComment | lineComment.
+blockComment ::=
+	'/*' {comment | Character ~ '*/'} '*/'.
+lineComment ::=
+	'//' {Character ~ Cr} Cr.

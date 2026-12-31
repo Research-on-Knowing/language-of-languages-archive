@@ -1,0 +1,116 @@
+var tests = [];
+tests[tests.length]= ["G {}", "[Grammar, G, OMeta]"];
+tests[tests.length]= ["G in CAT {}", "[Grammar, G, OMeta]"];
+tests[tests.length]= ["G in CAT.language {}", "[Grammar, G, OMeta]"];
+tests[tests.length]= ["G in BSOMetaParser.grammar ometa X {}", "[Grammar, G, OMeta, Grammar, X, OMeta]"];
+tests[tests.length]= ["Super:Grammar {}", "[Grammar, Grammar, Super]"];
+tests[tests.length]= ["G {_=empty}", "[Grammar, G, OMeta, [Rule, _, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {$=empty}", "[Grammar, G, OMeta, [Rule, $, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {a=empty}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {z=empty}", "[Grammar, G, OMeta, [Rule, z, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {A=empty}", "[Grammar, G, OMeta, [Rule, A, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {Z=empty}", "[Grammar, G, OMeta, [Rule, Z, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+tests[tests.length]= ["G {a_$AZ09z_=empty}", "[Grammar, G, OMeta, [Rule, a_$AZ09z_, [$elf=this, _fromIdx=this.input.idx], [App, empty]]]"];
+
+tests[tests.length]= ["whitespace 
+	 {}", "[Grammar, whitespace, OMeta]"];
+tests[tests.length]= ["comment // This is a line comment! @#$%^&*()-_+= ok
+	 {}", "[Grammar, comment, OMeta]"];
+tests[tests.length]= ["comment /* mid-statement comment*/   // comment after statement
+	/* The comment
+goes across multiple lines
+	/* with 1 nested comment*/    // and 1 nested line comment 
+		and then the @#$% comment ends?! */
+	 {/* mid-statement comment*/    // comment after statement
+	/* The comment
+goes across multiple lines
+	code = /* with 1 nested comment*/ characters*,   // and 1 nested line comment 
+		and then the @#$% comment ends?! */
+}", "[Grammar, comment, OMeta]"];
+
+tests[tests.length]= ["G {a='x'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"x\"], [Act, \"x\"]]]]"];
+tests[tests.length]= ["G {a='abc'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"a\"], [App, exactly, \"b\"], [App, exactly, \"c\"], [Act, \"abc\"]]]]"];
+tests[tests.length]= ["G {a='\\40'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\40\"], [Act, \"\\40\"]]]]"];
+tests[tests.length]= ["G {a='\\129'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\129\"], [Act, \"\\129\"]]]]"];
+tests[tests.length]= ["G {a='\\xFF'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\xff\"], [Act, \"\\xff\"]]]]"];
+tests[tests.length]= ["G {a='\\uFFFF'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\uffff\"], [Act, \"\\uffff\"]]]]"];
+tests[tests.length]= ["G {a='\\\\'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\\\"], [Act, \"\\\\\"]]]]"];
+tests[tests.length]= ["G {a='\\\''}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\'\"], [Act, \"\\'\"]]]]"];
+tests[tests.length]= ["G {a='\\\"'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\"\"], [Act, \"\\\"\"]]]]"];
+tests[tests.length]= ["G {a='\\b'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\b\"], [Act, \"\\b\"]]]]"];
+tests[tests.length]= ["G {a='\\f'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\f\"], [Act, \"\\f\"]]]]"];
+tests[tests.length]= ["G {a='\\n'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\n\"], [Act, \"\\n\"]]]]"];
+tests[tests.length]= ["G {a='\\r'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\r\"], [Act, \"\\r\"]]]]"];
+tests[tests.length]= ["G {a='\\t'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\t\"], [Act, \"\\t\"]]]]"];
+tests[tests.length]= ["G {a='\\v'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\v\"], [Act, \"\\v\"]]]]"];
+tests[tests.length]= ["G {a='\\a'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, seq, \"\\a\"]]]]"];
+
+tests[tests.length]= ["G {a=\"x\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"x\"]]]"];
+tests[tests.length]= ["G {a=\"abc\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"abc\"]]]"];
+tests[tests.length]= ["G {a=\"\\40\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\40\"]]]"];
+tests[tests.length]= ["G {a=\"\\129\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\129\"]]]"];
+tests[tests.length]= ["G {a=\"\xFF\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\xff\"]]]"];
+tests[tests.length]= ["G {a=\"\uFFFF\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\uffff\"]]]"];
+tests[tests.length]= ["G {a=\"\\\\\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\\\\"]]]"];
+tests[tests.length]= ["G {a=\"\\\"\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\\"\"]]]"];
+tests[tests.length]= ["G {a=\"\\'\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\'\"]]]"];
+tests[tests.length]= ["G {a=\"\b\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\b\"]]]"];
+tests[tests.length]= ["G {a=\"\f\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\f\"]]]"];
+tests[tests.length]= ["G {a=\"\n\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\n\"]]]"];
+tests[tests.length]= ["G {a=\"\r\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\r\"]]]"];
+tests[tests.length]= ["G {a=\"\t\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\t\"]]]"];
+tests[tests.length]= ["G {a=\"\v\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\v\"]]]"];
+tests[tests.length]= ["G {a=\"\\a\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [App, token, \"\\a\"]]]"]; 
+
+tests[tests.length]= ["G {a= %x}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"x\"], [Act, \"x\"]]]]"];
+tests[tests.length]= ["G {a= %\\40}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\40\"], [Act, \"\\40\"]]]]"];
+tests[tests.length]= ["G {a= %\\129}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\129\"], [Act, \"\\129\"]]]]"];
+tests[tests.length]= ["G {a= %\\xFF}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\xff\"], [Act, \"\\xff\"]]]]"];
+tests[tests.length]= ["G {a= %\\uFFFF}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\uffff\"], [Act, \"\\uffff\"]]]]"];
+tests[tests.length]= ["G {a= %\\\\}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\\\"], [Act, \"\\\\\"]]]]"];
+tests[tests.length]= ["G {a= %\\\'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\'\"], [Act, \"\\'\"]]]]"];
+tests[tests.length]= ["G {a= %\\\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\"\"], [Act, \"\\\"\"]]]]"];
+tests[tests.length]= ["G {a= %\\b}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\b\"], [Act, \"\\b\"]]]]"];
+tests[tests.length]= ["G {a= %\\f}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\f\"], [Act, \"\\f\"]]]]"];
+tests[tests.length]= ["G {a= %\\n}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\n\"], [Act, \"\\n\"]]]]"];
+tests[tests.length]= ["G {a= %\\r}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\r\"], [Act, \"\\r\"]]]]"];
+tests[tests.length]= ["G {a= %\\t}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\t\"], [Act, \"\\t\"]]]]"];
+tests[tests.length]= ["G {a= %\\v}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\v\"], [Act, \"\\v\"]]]]"];
+tests[tests.length]= ["G {a= \\40}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\40\"], [Act, \"\\40\"]]]]"];
+tests[tests.length]= ["G {a= \\129}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\129\"], [Act, \"\\129\"]]]]"];
+tests[tests.length]= ["G {a= \\xFF}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\xff\"], [Act, \"\\xff\"]]]]"];
+tests[tests.length]= ["G {a= \\uFFFF}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\uffff\"], [Act, \"\\uffff\"]]]]"];
+tests[tests.length]= ["G {a= \\\\}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\\\"], [Act, \"\\\\\"]]]]"];
+tests[tests.length]= ["G {a= \\\'}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\'\"], [Act, \"\\'\"]]]]"];
+tests[tests.length]= ["G {a= \\\"}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\\"\"], [Act, \"\\\"\"]]]]"];
+tests[tests.length]= ["G {a= \\b}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\b\"], [Act, \"\\b\"]]]]"];
+tests[tests.length]= ["G {a= \\f}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\f\"], [Act, \"\\f\"]]]]"];
+tests[tests.length]= ["G {a= \\n}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\n\"], [Act, \"\\n\"]]]]"];
+tests[tests.length]= ["G {a= \\r}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\r\"], [Act, \"\\r\"]]]]"];
+tests[tests.length]= ["G {a= \\t}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\t\"], [Act, \"\\t\"]]]]"];
+tests[tests.length]= ["G {a= \\v}", "[Grammar, G, OMeta, [Rule, a, [$elf=this, _fromIdx=this.input.idx], [And, [App, exactly, \"\\v\"], [Act, \"\\v\"]]]]"];
+    
+var result, resultCode, testResults=new Array(tests.length);
+
+for (var i=0; i<tests.length; i++) {
+  try {
+    resultCode=CAT.matchAll(tests[i][0], 'languageDefinition', undefined, 
+      function(m, p) {throw objectThatDelegatesTo(fail, {errorPos: p})});
+    if (tests[i][1] == resultCode) {
+      result= "\nPASSED: ";
+    }
+    else {
+      result = "\nFAILED: ";
+    }
+    testResults[i]="\n"+tests[i][0]+"\n"+tests[i][1]+result+resultCode;
+  } catch (e) {
+    if (e.errorPos != undefined) {
+      result=tests[i][0];
+      testResults[i]='\nError: '+result.slice(0,e.errorPos-1)+" Unknown-->"+
+         result.slice(e.errorPos, result.length-1);
+    } else {
+      alert("error at unknown position\n\n" + e);
+    }
+  }
+}
+testResults

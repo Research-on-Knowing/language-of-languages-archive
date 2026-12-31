@@ -1,0 +1,169 @@
+//Recognizer for 
+Contextual Attributed Translation(CAT), written in CAT. 
+
+language ::= 
+    languageName ["(" languageName ")"] "," "written" "in" languageName "." definitions _EOF.
+
+languageName ::= LoLsName.
+
+definitions ::= 
+    definition {"." definition} "."?.
+
+definition ::=  
+    conceptName [("::" ~ ("::=" | "::->")) context] "::" (parsing | projectingOnly).
+    
+conceptName ::=
+      LoLsName				
+    | "_".					
+
+context ::=                      //TEMP: pass through characters to the host language
+    {Character ~ '::'}.
+    		
+parsing ::=
+    '=' parsingPattern ["->" languageElementExpression ["-->" projectingPattern] "---"].
+
+projectingOnly ::=
+    '->' languageElementExpression "-->" projectingPattern "---".
+    
+parsingPattern ::= 
+    unorderedChoice.
+	
+languageElementExpression ::=    //TEMP: pass through characters to the host language
+    {Character ~ ('-->' | '---')}.
+
+projectingPattern ::=            //TEMP: pass through characters to the host language
+    {Character ~ '---'}.
+
+unorderedChoice ::=              //Currently the same as ordered choice
+    orderedChoice {"|" orderedChoice}.
+
+orderedChoice ::= 
+    alternative {"/" alternative}.
+	
+alternative ::=
+      mustFollow 
+    | mustNotFollow
+    | phrase.
+
+mustFollow ::=
+    phrase "-/" phrase.
+
+mustNotFollow ::=
+    phrase "~/" phrase.
+
+phrase ::= 
+      intersection
+    | exclusion
+    | sequence.
+
+intersection ::= 
+    sequence {"&" sequence}+.
+
+exclusion ::= 
+    sequence "~" sequence.
+
+sequence ::=
+    term+.
+
+term ::= 
+      assignment
+    | Action
+    | Predicate
+    | regularExpression
+    | primary.
+
+assignment ::=
+    term ":" VariableName.
+
+regularExpression ::=
+      primary ":" Number "-" Number 
+    | primary ":" Number "-" "*" 
+    | primary ":" Number  
+    | primary "?"
+    | primary "*" 
+    | primary "+". 
+
+primary ::= 
+      groupedPattern
+    | repeatedGroup
+    | nameReference
+    | terminal.
+
+groupedPattern ::=
+    "(" parsingPattern  ")".				
+
+repeatedGroup ::=
+      "[" parsingPattern  "]"				
+    | "[" parsingPattern  "]*"				
+    | "{" parsingPattern  "}"
+    | "[" parsingPattern  "]+"				
+    | "{" parsingPattern  "}+".				
+
+nameReference ::= 
+      "<" LoLsName ">"			
+    | RuleName
+    | "_".			
+
+terminal ::= 
+      String
+    | TokenString
+    | CharacterRange
+    | SingleCharacter.
+
+// Tokens
+LoLsName ::= _
+    Letter {embeddedSpace | embeddedUnderscore | Letter | Digit}.
+RuleName ::= _
+    Letter {embeddedUnderscore | Letter | Digit}.
+
+VariableName ::= _ 
+    LowercaseLetter {Letter | Digit}.
+
+Number ::= _
+    Digit+.
+
+String ::= _ 
+    \' {Character ~ \'} \'.
+TokenString ::= _
+    \" {Character ~ \"} \".
+SingleCharacter ::= _ (
+      '\' decimalNumber  						
+    | '\x' hexNumber2
+    | '\u' hexNumber4
+    | '\' Character).
+CharacterRange ::= _ (
+      '\' decimalNumber '-' decimalNumber	
+    | '\x' hexNumber2 '-' hexNumber2	
+    | '\u' hexNumber4 '-' hexNumber4		
+    | '\' Character '-' Character).
+
+Action ::= _
+    '-<' {Character ~ '>-'} '>-'.
+Predicate ::= _
+    '-?' {Character ~ '?-'} '?-'.
+
+// default definitions for EOF, Separator, Character, Cr, Digit, Letter, LowercaseLetter
+//Syntax rules for Tokens
+embeddedSpace ::=
+    ' ' (Letter | Digit).
+embeddedUnderscore ::=
+    '_' (Letter | Digit).
+decimalNumber ::=
+    Digit Digit Digit?. 				
+hexNumber2 ::=
+    hexDigit hexDigit.					
+hexNumber4 ::=
+    hexDigit hexDigit hexDigit hexDigit.			
+hexDigit ::=
+    Digit | \A-F.
+
+// Ignored Syntax
+_ ::= 	{whitespace | comment}.
+whitespace ::= 
+    Separator+.
+comment ::=
+    blockComment | lineComment.
+blockComment ::=
+    '/*' {comment | Character ~ '*/'} '*/'.
+lineComment ::=
+    '//' {Character ~ Newline} (Newline | EOF).

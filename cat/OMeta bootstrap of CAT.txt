@@ -1,0 +1,128 @@
+ometa CAT {
+  languageDefinition = _ superName:sn name:n syntax:s 
+    BSOMetaOptimizer.optimizeGrammar([`Grammar, n, sn].concat(s)),
+  superName = name:n ':' -> n | empty -> 'OMeta',  //ToDo switch parser to Shortcut
+  syntax = metaLanguage:m ( ?{m=='CAT,"language"'} language
+    | {eval('this._applyWithArgs("foreign",'+m+')')}), 
+  metaLanguage = keyword('in') Name:n startSymbol:s -> (n+','+s)
+    | empty -> 'CAT,"language"',
+  startSymbol = '.' name:n -> ('"'+n+'"') | empty -> '"language"', 
+   
+  language = "{" listOf('rule', ','):rs "}" -> rs,  
+  rule = &(Name:n) {this.locals = {'$elf=this': true, '_fromIdx=this.input.idx': true}}
+      singleRule(n):r ("," singleRule(n))*:rs
+      -> [`Rule, n, ownPropertyNames(this.locals), [`Or, r].concat(rs)],
+  singleRule :rn = Name:n ?(n == rn) ruleDefinition,
+  ruleDefinition = 
+      "=" definitionList
+    | parameters:ps "="? definitionList:d -> [`And, ps, d]
+    | definitionList, 
+  parameters = term+,   
+  definitionList =           //ToDo support unorderedChoice(deferred choice) for | 
+      definitionList:d "|" singleDefinition:sd -> [`Or, d, sd]
+    | definitionList:d "!" singleDefinition:sd -> [`Or, d, sd]
+    | singleDefinition,
+  singleDefinition = context*:cs sequence:s -> [`And].concat(cs).concat(s),
+  context = Predicate:a -> [`Pred, a],   //ToDo context support
+  sequence = term+:ts "->" result:r -> ts.concat(r)
+    | term+,      
+  result =    //ToDo improve result expression
+     (BSSemActionParser.curlySemAction
+    | BSSemActionParser.semAction):r BSJSTranslator.trans(r):r -> [`Act, r], 
+  term = 
+      "&/" factor:f           -> [`Lookahead, f]
+    | "~/" factor:f           -> [`Not, f]
+    | factor:f modifier:m     -> [`And].concat(m.concat([f]))
+    | factor,
+  modifier = (included | excluded)+,
+  included = "&" factor:f -> [`Lookahead, f],
+  excluded = "~" factor:f -> [`Not, f],
+  factor =
+      factor:f ":" name:n           -> {this.locals[n] = true; [`Set, n, f]}
+    | primary:p Count:l ':' count:h -> [`App,'minMax',p,l,h]  // ToDo minMax repeat
+    | primary:p Count:l ':' '*'     -> [`App,'minMax',p,l,-1] 
+    | primary:p Count:l             -> [`App,'minMax',p,l,l]  
+    | primary:p "?" $'{'            -> [`Opt, p]
+    | primary:p "*"                 -> [`Many, p] 
+    | primary:p "+"                 -> [`Many1, p]
+    | primary, 
+  primary = 
+      nameReference:n argList:as -> n.concat(as)
+    | nameReference
+    | terminal  
+    | let
+    | grouped
+    | Action:a             -> [`Act, a]
+    | Predicate:a          -> [`Pred, a]
+    | "@(" argument:a ")"  -> [`App, 'exactly', a]
+    | "@"                  -> [`App, 'anything']
+    | parsedInput
+    | index
+    | "#"                  -> [`Act, 'this.input'], //ToDo support input index pos
+  nameReference = 
+      Name:g '.' name:r -> [`App, "foreign", g, "'"+r+"'"]
+    | Name:r            -> [`App, r]
+    | "^" name:r        -> [`App, "super", "'"+r+"'"],
+  argList ='(' listOf('argument', ','):as ")" -> as,
+  argument = BSSemActionParser.expr:r  BSJSTranslator.trans(r),             
+  terminal = 
+      String:s          -> [`App, 'seq', s.join('').toProgramString()]
+    | TokenString:s     -> [`App, 'token', s.join('').toProgramString()]
+    | CharacterRange:r  -> [`App, 'range'].concat(r) //ToDo range support
+    | SingleCharacter:c -> [`App, 'exactly', c]
+                            //ToDo concept support
+    | letName:s         -> [`App, 'concept', s.join('').toProgramString],
+  let = "[" definitionList:d "]"         -> [`Form, d],  
+  grouped = "(" definitionList:d ")"     -> d,
+  parsedInput = "<" definitionList:d ">" -> [`ConsBy, d],
+  index = "#<" definitionList:d ">"      -> [`IdxConsBy, d], 
+
+// Tokens   
+  SingleCharacter = 
+      _ '%'? (characterByValue | escapeCharacter)
+    | "%" char,
+  characterByValue = <'\\' (
+      decimalNumber             
+    | 'x' hexNumber2
+    | 'u' hexNumber4)>:s -> unescape(s), 
+  escapeCharacter =   // characters are \\, \', \", \b, \f, \n, \r, \t, \v
+    <'\\' char>:s {unescape(s)}:s ?{s.length == 1} ->s,
+  decimalNumber = digitV:d3 digitV:d2 digitV:d1 -> (d3*100+d2*10+d1)
+    | digitV:d2 digitV:d1 -> (d2*10+d1),  
+  digitV = digit:d -> d.digitValue(),       
+  hexNumber2 = hexDigit:h2 hexDigit:h1  -> (h2*16+h1),         
+  hexNumber4 = hexDigit:h4 hexDigit:h3 hexDigit:h2 hexDigit:h1->(h4*4096+h3*256+h2*16+h1), 
+  hexDigit = char:x {this.hexDigits.indexOf(x.toLowerCase())}:v ?{v >= 0} ->v,
+  CharacterRange = _ '%'? '\\' (
+      decimalNumber:s '-' decimalNumber:e
+    | 'x' hexNumber2:s '-' hexNumber2:e
+    | 'u' hexNumber4:s '-' hexNumber4:e) -> [s,e] 
+    | "%" eChar:s '-' eChar:e -> [s,e],
+  eChar = characterByValue | escapeCharacter | char,
+  String = "'" (~'\'' eChar)*:s '\''        -> s,
+  TokenString = "\"" (~'"' eChar)*:s '"'    -> s,
+  letName = '`' name,
+  Count = _ count,
+  count = count:c digitV:d -> (c*10+d) 
+    | digitV,
+  Name = _ name,
+  name = <startName nameChar*>,
+  startName = '_' | '$' | letter,
+  nameChar = startName | digit,
+  keyword :xs = token(xs) ~nameChar -> xs,
+  Action = _ action,
+  Predicate = "?" action,
+  action = BSSemActionParser.curlySemAction:r  BSJSTranslator.trans(r), 
+
+// Ignored Syntax
+  spaces = _, // ".." calls token() which calls spaces and then matches the string
+  _ = (whitespace | comment)*,
+  whitespace = separator,
+  comment = blockComment | lineComment,
+  blockComment = ``/*'' (comment | ~``*/'' char)* ``*/'',
+  lineComment = ``//'' (~newline char)* (newline | end),
+// default definitions for newline, separator
+  newline = '\r' '\n'? | '\n' '\r'?,
+  separator = char:c ?{c.charCodeAt(0) <= 32} -> c
+}
+CAT.hexDigits = "0123456789abcdef"

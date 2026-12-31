@@ -1,0 +1,11 @@
+ometa CSV {
+  csvFile = csvLine*:ls spaces* end					-> Le('CSVFile').concat(ls),
+  csvLine = listOf(#csvValue, ","):vs endOfLine		-> Le('CSVLine').concat(vs),
+  csvValue = simpleValue | quotedValue,
+  simpleValue = "" simpleValueChar*:v				-> Le('SimpleValue', v.join('')),
+  simpleValueChar = ~("," | "\"" | "\n")+ anything,
+  quotedValue = "\"" quotedValueChar*:v '"'			-> Le('QuotedValue', v.join('')),
+  quotedValueChar = '"' '"' | ~'"' anything,  
+  spaces = ' ' | '\t',
+  endOfLine = "\n" | end
+}

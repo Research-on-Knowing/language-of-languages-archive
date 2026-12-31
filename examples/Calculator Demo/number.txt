@@ -1,0 +1,20 @@
+ometa number {
+  Number = 
+      "" int:i frac:f exp:e                -> Le('Number', i[0]*(i[1]+f)*Math.pow(10,e))
+    | "" int:i frac:f                      -> Le('Number', i[0]*(i[1]+f))
+    | "" int:i exp:e                       -> Le('Number', i[0]*i[1]*Math.pow(10,e))
+    | "" int:i                             -> Le('Number', i[0]*i[1]),
+  int = '-' unsignedInt:i                  -> [-1,i]
+    | unsignedInt:i                        -> [1,i],
+  unsignedInt = '0'                        -> 0
+    | digits,
+  digits = digits:n digit:d                -> (n * 10 + d)
+     | digit,
+  frac = '.' fracDigits:f                  -> (f[0]*Math.pow(10,-f[1])),
+  fracDigits = fracDigits:n digit:d        -> [n[0]*10+d, n[1]+1]   
+     | digit:d                             -> [d,1],                  
+  exp = ('e' | 'E') signedDigits:s         -> s,                      
+  signedDigits = '-' digits:d              -> (-d)
+     | '+'? digits,
+  digit = ^digit:d                         -> d.digitValue()
+}

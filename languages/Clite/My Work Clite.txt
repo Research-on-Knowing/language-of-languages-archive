@@ -1,0 +1,35 @@
+{"name": "My Work",
+ "languages": [
+	{"name": "OMeta JS",
+	 "meta": true,
+	 "code": [
+		{"name": "BSOMetaJSParser",
+		 "startRule": "topLevel"},
+		{"name": "BSOMetaJSTranslator",
+		 "startRule": "trans",
+		 "makeList": true}]},
+	{"name": "Clite",
+	 "code": [
+		{"name": "Clite",
+		 "startRule": "Program",
+		 "defView": "My View"}]},
+	{"name": "EBNF",
+	 "code": [
+		{"name": "EBNF",
+		 "startRule": "grammar",
+		 "defView": "EBNF Grammar"}]}],
+ "views": [
+	{"name": "Code",
+	 "language": "Clite",
+	 "needsRefresh": true,
+	 "editor": {"name": "ACE", "height": "100px"},
+	 "contents": "int main() {\n}"},
+	{"name": "My View",
+	 "language": "EBNF",
+	 "editor": {"name": "ACE", "height": "300px", "gutters": true},
+	 "contents": "Clite \n Program = \"int\" \"main\" \"(\" \")\" \"{\" Declarations Statements \"}\" \"\" end;\n Declarations = {Declaration};\n Declaration = Type Identifier [\"[\" Integer \"]\"] {\",\" Identifier [\"[\" Integer \"]\"] } \";\";\n Type = \"int\" | \"bool\" | \"float\" | \"char\";\n Statements = {Statement};\n Statement = \";\" | Block | Assignment | IfStatement | WhileStatement;\n Block = \"{\" Statements \"}\";\n Assignment = Identifier [\"[\" Expression \"]\"] \"=\" Expression \";\";\n IfStatement = \"if\" \"(\" Expression \")\" Statement [\"else\" Statement];\n WhileStatement = \"while\" \"(\" Expression \")\" Statement;\n\n Expression = Conjunction {\"||\" Conjunction};\n Conjunction = Equality {\"&&\" Equality};\n Equality = Relation [EquOp Relation];\n EquOp = \"==\" | \"!=\";\n Relation = Addition [RelOp Addition];\n RelOp = \"<\" | \"<=\" | \">\" | \">=\";\n Addition = Term {AddOp Term};\n AddOp = \"+\" | \"-\";\n Term = Factor {MultOp Factor};\n MultOp = \"*\" | \"/\" | \"%\";\n Factor = [UnaryOp] Primary;\n UnaryOp = \"-\" | \"!\";\n Primary = Identifier [\"[\" Expression \"]\"] | Literal | \"(\" Expression \")\" | Type \"(\" Expression \")\";\n\n Identifier = Letter {Letter | Digit};\n Letter = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l'\n        | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'\n        | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L'\n        | 'M' | 'N' | 'O' | 'P' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';\n Digit = '0' | '1' | '2' | '3' | '4' | '5' |'6' | '7' | '8' | '9';\n Literal = Integer | Boolean | Float | Char;\n Integer = Digit {Digit};\n Boolean = \"true\" | \"false\";\n Float = Integer '.' Integer;\n Char = char;"},
+	{"name": "EBNF Grammar",
+	 "language": "OMeta JS",
+	 "editor": {"name": "ACE", "height": "300px", "gutters": true},
+	 "contents": "ometa EBNF {\n    grammar = name:n \"\" rule*:r \"\" end\t\t\t\t\t-> ('ometa '+n+' {\\n  '+r.join(',\\n  ')+'\\n}'),\n\tname = identifier,\n\trule = lhs:l \"=\" rhs:r \";\" \t\t\t\t\t\t\t-> (l+' = '+r),\n\tlhs = identifier,\n\trhs = alt:f (\"|\" alt)*:r {r.unshift(f)}\t\t\t\t-> r.join('|'),\n\talt = item+:r\t\t\t\t\t\t\t\t\t\t-> r.join(' '),\n    item =\n       \"[\" rhs:r \"]\"\t\t\t\t\t\t\t\t\t-> ('('+r+')?')\t\t\t\n     | \"{\" rhs:r \"}\"\t\t\t\t\t\t\t\t\t-> ('('+r+')*')\n     | \"(\" rhs:r \")\"\t\t\t\t\t\t\t\t\t-> ('('+r+')')\n     | identifier\n     | terminal,\n\tidentifier = \"\" letter:f (letter | digit | '_' )*:r\t-> (f+r.join('')),\n\tterminal = \"'\" (~'\\'' char)*:c '\\'' \t\t\t\t-> ('\\''+c.join('')+'\\'')\n     | \"\\\"\" (~'\"' char)*:c '\"' \t\t\t\t\t\t\t-> ('\"'+c.join('')+'\"')\n} "}],
+ "currentView": "My View"}

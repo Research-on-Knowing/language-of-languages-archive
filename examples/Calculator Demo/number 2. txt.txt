@@ -1,0 +1,7 @@
+ometa number {
+  Number = "" <'-'? ('0' | digits)
+    ('.' digits)? 
+    (('e' | 'E') ('-' | '+'?) digits)?>:n  -> Le('Number',eval(n)),
+  digits = digits digit
+     | digit
+}

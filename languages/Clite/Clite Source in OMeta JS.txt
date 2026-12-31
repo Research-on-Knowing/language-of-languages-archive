@@ -1,0 +1,38 @@
+ometa Clite {
+  Program = "int" "main" "(" ")" "{" Declarations Statements "}" "" end,
+  Declarations = Declaration*,
+  Declaration = Type Identifier ("[" Integer "]")? ("," Identifier ("[" Integer "]")? )* ";",
+  Type = "int" | "bool" | "float" | "char",
+  Statements = Statement*,
+  Statement = ";" | Block | Assignment | IfStatement | WhileStatement,
+  Block = "{" Statements "}",
+  Assignment = Identifier ("[" Expression "]")? "=" Expression ";",
+  IfStatement = "if" "(" Expression ")" Statement ("else" Statement)?,
+  WhileStatement = "while" "(" Expression ")" Statement,
+  
+  Expression = Conjunction ("||" Conjunction)*,
+  Conjunction = Equality ("&&" Equality)*,
+  Equality = Relation (EquOp Relation)?,
+  EquOp = "==" | "!=",
+  Relation = Addition (RelOp Addition)?,
+  RelOp = "<" | "<=" | ">" | ">=",
+  Addition = Term (AddOp Term)*,
+  AddOp = "+" | "-",
+  Term = Factor (MultOp Factor)*,
+  MultOp = "*" | "/" | "%",
+  Factor = UnaryOp? Primary,
+  UnaryOp = "-" | "!",
+  Primary = Identifier ("[" Expression "]")? | Literal | "(" Expression ")" | Type "(" Expression ")",
+  
+  Identifier = "" Letter (Letter | Digit)*,
+  Letter = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' 
+         | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'
+         | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L'
+         | 'M' | 'N' | 'O' | 'P' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z',
+  Digit = '0' | '1' | '2' | '3' | '4' | '5' |'6' | '7' | '8' | '9',
+  Literal = Integer | Boolean | Float | Char,
+  Integer = Digit (Digit)*,
+  Boolean = "true" | "false",
+  Float = Integer '.' Integer,
+  Char = char
+}

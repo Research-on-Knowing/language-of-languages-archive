@@ -1,0 +1,83 @@
+import java.util.*;
+import java.lang.*;
+import java.io.*;
+
+class OriginQuestion {
+  public static class Point implements Comparable<Point> {
+    public double x;
+    public double y;
+    private double distance;
+    
+    public Point(double myX, double myY) {
+      x=myX;
+      y=myY;
+      distance=java.lang.Math.sqrt(x*x+y*y);
+    }
+    
+    public double getDistance() {
+      return distance;
+    }
+    
+    public int compareTo(Point p) {
+      double comp=p.getDistance()-this.getDistance();
+      if (comp==0.0) return 0;
+      if (comp<0.0) return -1;
+      return 1;
+    }
+    
+    public String toString() {
+    	return x+"@"+y;
+    }
+  }
+  
+  public static class ClosestPoints {  
+  	Point closest[];
+  	
+  	public ClosestPoints(Point start[]) {
+  		closest=start;
+  		Arrays.sort(closest);
+		System.out.println("start with...");
+		for (Point p:closest) {
+		   System.out.print(p);
+		   System.out.print(" ");		
+		   System.out.println(p.getDistance());		
+	     } 
+  	}
+  	
+  	public void consider(Point p) {
+  		System.out.print("test "+p);
+		if (p.getDistance()<closest[0].getDistance()) {
+			System.out.print(" added");
+			closest[0]=p;
+			Arrays.sort(closest);
+		}
+		System.out.println();
+  	}
+  	
+  	public Point[] getClosest() {
+  		return closest;
+  	}	
+  }
+  
+  public static Point[] closestk(Point  myList[], int k) {
+    ClosestPoints cp=new ClosestPoints(Arrays.copyOfRange(myList,0,k));
+    for (Point p:Arrays.copyOfRange(myList,k,myList.length)) cp.consider(p);			
+    return cp.getClosest();
+  }
+  
+  public static void main(String arg[]) throws java.lang.Exception {
+  	Point xAndYs[]=new Point[5];
+ 	xAndYs[0]=new Point(3.0,6.0);
+	xAndYs[1]=new Point(2.0,4.0);
+	xAndYs[2]=new Point(0.5,2.0);
+	xAndYs[3]=new Point(1.0,1.0);
+	xAndYs[4]=new Point(1.5,5.0);
+	Point ans[]=closestk(xAndYs,3);
+	System.out.println("and the answer is...");
+	for (Point p:ans) {
+	   System.out.print(p);
+	   System.out.print(" ");		
+	   System.out.println(p.getDistance());		
+	} 
+  }
+}

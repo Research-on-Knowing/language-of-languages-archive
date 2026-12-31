@@ -1,0 +1,7 @@
+Tags ::= Tag Tags | <nothing>
+
+Tag ::= "<" /[a-zA-Z]+/ Attributes ">" Document "</" /[a-zA-Z]+/ ">"
+
+Attributes ::= Attribute Attributes | <nothing>
+
+Attribute ::= /[a-zA-Z]+/ "=" "\"" /[a-zA-Z0-9 ]+/ "\""

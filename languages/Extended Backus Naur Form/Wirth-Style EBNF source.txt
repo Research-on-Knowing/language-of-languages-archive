@@ -1,0 +1,6 @@
+ometa wirthStyleEBNF <: EBNF {
+    name = identifier endOfLine,
+    rule = lhs:l "→" rhs:r endOfLine 				     -> (l+' = '+r),
+    endOfLine = "" ('\n' | '\r' | end),
+    space = ~('\n' | '\r') ^space
+}

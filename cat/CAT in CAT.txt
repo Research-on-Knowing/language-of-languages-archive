@@ -1,0 +1,95 @@
+CAT in CAT {
+	language = header "{" listOf('definition', ",") "}" _ end,
+	header = _ (name ':')? name "in" Name,
+	definition = Name args? "=" context? patterns,
+	args = assignment+,
+	context = Predicate+,
+	patterns = parsingPattern (unorderedChoice ! orderedChoice)*,
+	unorderedChoice = "|" parsingPattern,
+	orderedChoice = "!" parsingPattern,		
+	parsingPattern = sequence ("->" term)?,  // term??
+	sequence = (phrase ! mustFollow ! mustNotFollow)+,
+	phrase = term (intersection ! exclusion)*,
+	intersection = "&" term,
+	exclusion = "~" term,
+  mustFollow = "&/" term, 
+  mustNotFollow = "~/" term,
+	term = 
+      assignment
+    ! regularExpression
+    ! Action
+    ! Predicate
+    ! primary
+    ! "@"
+    ! "#",
+	assignment = term ":" variableName,
+	regularExpression =
+      primary Count ':' count 
+    ! primary Count ':*' 
+    ! primary Count  
+    ! primary "?"
+    ! primary "*" 
+    ! primary "+", 
+	primary = 
+		  input
+		! index
+    ! groupedPattern
+  	! LE
+    ! nameReference
+    ! terminal,
+	input = "<" pattern+ ">",
+	index = "#<" pattern+ ">",	
+	groupedPattern = "(" pattern+  ")",
+	LE = "[" (LEName ",")? pattern? "],	
+	nameReference = 
+		! Name '.' name
+    ! Name '(' listOf('argument', ",") ")"	
+    ! Name		
+    ! "^" name,
+	argument = (char ~ ',')*,	// expression programming language needed		
+	terminal = 
+      String
+    ! TokenString
+    ! CharacterRange
+    ! SingleCharacter
+    ! LEName,
+
+// Tokens
+	SingleCharacter = _ singleCharacter,
+	singleCharacter = '\\' (
+      decimalNumber  						
+    ! 'x' hexNumber2
+    ! 'u' hexNumber4
+    ! char),	// escape characters are \\, \', \", \b, \f, \n, \r, \t, \v
+	CharacterRange = _ '\\' (
+      decimalNumber '-' decimalNumber	
+    ! 'x' hexNumber2 '-' hexNumber2	
+    ! 'u' hexNumber4 '-' hexNumber4		
+    ! char '-' char),
+	decimalNumber = digit digit digit?, 				
+	hexNumber2 = hexDigit hexDigit,					
+	hexNumber4 = hexDigit hexDigit hexDigit hexDigit,			
+  hexDigit = digit ! 'a' ! 'A' ! 'b' ! 'B' ! 'c' ! 'C' ! 'd' ! 'D' ! 'e' ! 'E' ! 'f' ! 'F', 
+	String = "\'" (eChar ~ '\'')* '\'',
+	TokenString = "\"" (eChar ~ '"')* '"',
+  eChar = singleCharacter ! char,
+	LEName = '`' name,
+	Count = _ count,
+	count = digit+,
+	Name = _ name,
+	name = <('_' ! '$' ! letter) ('_' ! '$' ! letter ! digit)*>,
+	VariableName = name,	
+	Action = _ action,
+	Predicate = "?" action,
+	action = '{' (char ~ '}')* '}',   // action programming language needed	
+// Ignored Syntax
+	spaces = _, // ".." calls token() which calls spaces and then matches the string
+	_ = (whitespace ! comment)* -> '',
+	whitespace = separator,
+	comment = blockComment ! lineComment,
+	blockComment = '/*' (comment ! char ~ '*/')* '*/',
+	lineComment = '//' (char ~ newline)* (newline ! end),
+// default definitions for newline, separator
+	newline = '\r\n' ! '\n\r' ! '\r' ! '\n',
+	separator = char:c ?{c.charCode() <= 32}
+}

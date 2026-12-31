@@ -1,0 +1,73 @@
+ometa JSON_grammar {
+j_object =
+		  "{" members "}"
+		| "{" "}",
+members =
+		  pair "," members
+		| pair,
+pair =
+			string ":" value,
+j_array =
+		  "[" elements "]"
+		|	"[" "]",
+elements =
+			value "," elements
+		|	value, 
+value =
+			string
+		|	number
+		|	j_object
+		|	j_array
+		|	"true"
+		|	"false"
+		|	"null",
+string =
+			"\"" chars* '"',
+chars =
+			~'"' j_char,
+j_char =
+			'\\\"'
+	  | '\\\\'
+	  | '\\/'
+	  | '\\b'
+	  | '\\f'
+	  | '\\n'
+	  | '\\r'
+	  | '\\t'
+	  | '\\u' four_hex_digits
+	  | char,
+number =
+			int frac exp
+	  | int frac
+	  | int exp
+	  | int,
+int =
+		  '-' (~'0' digit) digits
+		|	'-' digit
+		|	(~'0' digit) digits 
+		|	digit,
+frac =
+			'.' digits,
+exp =
+			e digits,
+digits =
+			digit digits
+		|	digit,
+e =
+			'e+'
+		| 'e-'
+		| 'e'
+		| 'E+'
+		| 'E-'
+		| 'E',
+four_hex_digits =
+    hex_digit hex_digit hex_digit hex_digit,
+hex_digit =
+		  digit
+		| 'a' | 'A'
+		| 'b' | 'B'
+		| 'c' | 'C'
+		| 'd' | 'D'
+		| 'e' | 'E'
+		| 'f' | 'F'
+}
